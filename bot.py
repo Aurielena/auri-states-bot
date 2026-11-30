@@ -126,7 +126,6 @@ def new_session():
 def start_keyboard():
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("Начать расследование", callback_data="start_game")],
-        [InlineKeyboardButton("🎧 Мои практики", callback_data="practices")],
     ])
 
 
