@@ -84,6 +84,8 @@ RESULTS = {
     "action": "**Желание ждёт движения**\n\nКажется, мы нашли ещё одну зацепку.\n\nТы знаешь, чего хочешь. Иногда даже очень хорошо представляешь, как это будет.\n\nНо между желанием и действием словно стоит невидимый шлагбаум.\n\n«Начну со следующей недели».\n\n«Сейчас не самое подходящее время».\n\n«Надо сначала разобраться с другими делами».\n\nИ так одна хорошая идея может месяцами лежать в голове, пока жизнь идёт своим чередом.\n\nНо, возможно, тебе сейчас не нужен грандиозный план. И не нужно заставлять себя совершать подвиги.\n\nИногда движение начинается с одного маленького шага.\n\n**Твоё маленькое задание**\n\nВспомни одно желание, которое ты давно откладываешь.\n\nИ ответь себе на три вопроса:\n\n1. Что именно мешает мне начать?\n2. Какой самый маленький шаг я могу сделать?\n3. Могу ли я выделить на него 10–15 минут сегодня?\n\nПопробуй сделать этот шаг.\n\nА потом обрати внимание, что ты чувствуешь до и после.",
 }
 
+MEDITATION_POINT_ZERO_FILE_ID = "CQACAgIAAxkBAAMeaw3Z3tunk3jyTtgoTuecWrHCpuUAAjuzAAJjxnBIqmI_J8ncSJw9BA"
+
 WELCOME = (
     "Добро пожаловать в **Магазин состояний | Аури**!\n\n"
     "Предлагаю начать с небольшого расследования.\n\n"
@@ -122,7 +124,10 @@ def new_session():
 
 
 def start_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Начать расследование", callback_data="start_game")]])
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("Начать расследование", callback_data="start_game")],
+        [InlineKeyboardButton("🎧 Мои практики", callback_data="practices")],
+    ])
 
 
 def question_keyboard(session, question_index):
@@ -164,6 +169,28 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
     user_id = query.from_user.id
     data = query.data
+
+    if data == "practices":
+        keyboard = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🌌 Точка, из которой рождается новое", callback_data="practice:point_zero")]
+        ])
+        await context.bot.send_message(
+            query.message.chat_id,
+            "**Мои практики**\\n\\nВыбери медитацию, которую хочешь послушать.",
+            parse_mode="Markdown",
+            reply_markup=keyboard,
+        )
+        return
+
+    if data == "practice:point_zero":
+        await context.bot.send_audio(
+            chat_id=query.message.chat_id,
+            audio=MEDITATION_POINT_ZERO_FILE_ID,
+            title="Точка, из которой рождается новое",
+            performer="Аури | Магазин состояний",
+            caption="Медитация-путешествие",
+        )
+        return
 
     if data == "start_game":
         session = new_session()
