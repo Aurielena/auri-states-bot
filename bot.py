@@ -4,7 +4,7 @@ import logging
 from threading import Thread
 from flask import Flask
 from telegram import BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
+from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -230,6 +230,18 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await context.bot.send_message(query.message.chat_id, message, reply_markup=keyboard)
 
 
+async def receive_audio(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.message
+    audio = message.audio or message.document
+    if not audio:
+        return
+    file_id = audio.file_id
+    await message.reply_text(
+        "Запись получена. Вот её Telegram ID для подключения в библиотеку:\\n"
+        + file_id
+    )
+
+
 async def post_init(application: Application):
     await application.bot.set_my_commands([
         BotCommand("start", "Начать или перезапустить игру"),
@@ -244,6 +256,7 @@ def run_web():
 def main():
     application = Application.builder().token(TOKEN).post_init(post_init).build()
     application.add_handler(CommandHandler("start", start))
+    application.add_handler(MessageHandler(filters.AUDIO | filters.Document.ALL, receive_audio))
     application.add_handler(CallbackQueryHandler(callbacks))
     Thread(target=run_web, daemon=True).start()
     logger.info("Auri States Bot started")
