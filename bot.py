@@ -128,18 +128,26 @@ def start_keyboard():
 def question_keyboard(session, question_index):
     question = QUESTIONS[question_index]
     buttons = []
+    for category, _answer in question["answers"]:
+        letter = session["mapping"][category]
+        buttons.append([InlineKeyboardButton(letter, callback_data=f"answer:{question_index}:{category}")])
+    return InlineKeyboardMarkup(buttons)
+
+
+def question_text(session, question_index):
+    question = QUESTIONS[question_index]
+    answer_lines = []
     for category, answer in question["answers"]:
         letter = session["mapping"][category]
-        buttons.append([InlineKeyboardButton(f"{letter}. {answer}", callback_data=f"answer:{question_index}:{category}")])
-    return InlineKeyboardMarkup(buttons)
+        answer_lines.append(f"{letter}. {answer}")
+    return question["title"] + "\n\n" + "\n\n".join(answer_lines)
 
 
 async def send_question(chat_id, context, session):
     idx = session["index"]
-    question = QUESTIONS[idx]
     await context.bot.send_message(
         chat_id=chat_id,
-        text=question["title"],
+        text=question_text(session, idx),
         parse_mode="Markdown",
         reply_markup=question_keyboard(session, idx),
     )
