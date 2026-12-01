@@ -175,7 +175,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ])
         await context.bot.send_message(
             query.message.chat_id,
-            "**Мои практики**\\n\\nВыбери медитацию, которую хочешь послушать.",
+            "**Мои практики**\n\nВыбери медитацию, которую хочешь послушать.",
             parse_mode="Markdown",
             reply_markup=keyboard,
         )
