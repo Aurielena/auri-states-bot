@@ -182,6 +182,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
     user_id = query.from_user.id
     data = query.data
+    logger.info("Callback received: user_id=%s data=%s", user_id, data)
 
     if data == "practices":
         keyboard = InlineKeyboardMarkup([
