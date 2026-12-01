@@ -215,7 +215,10 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if data == "restart":
         session = new_session()
         SESSIONS[user_id] = session
-        await query.edit_message_text("Начинаем новое расследование! На этот раз буквы распределились иначе.")
+        await context.bot.send_message(
+            chat_id=query.message.chat_id,
+            text="Начинаем новое расследование! На этот раз буквы распределились иначе."
+        )
         await send_question(query.message.chat_id, context, session)
         return
 
