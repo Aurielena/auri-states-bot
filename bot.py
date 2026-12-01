@@ -171,7 +171,7 @@ async def practices_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("🌌 Точка, из которой рождается новое", callback_data="practice:point_zero")]
     ])
     await update.message.reply_text(
-        "**Мои практики**\\n\\nВыбери медитацию, которую хочешь послушать.",
+        "**Мои практики**\n\nВыбери медитацию, которую хочешь послушать.",
         parse_mode="Markdown",
         reply_markup=keyboard,
     )
@@ -280,7 +280,7 @@ async def receive_audio(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     file_id = audio.file_id
     await message.reply_text(
-        "Запись получена. Вот её Telegram ID для подключения в библиотеку:\\n"
+        "Запись получена. Вот её Telegram ID для подключения в библиотеку:\n"
         + file_id
     )
 
