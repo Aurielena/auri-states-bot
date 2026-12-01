@@ -163,6 +163,17 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(WELCOME, parse_mode="Markdown", reply_markup=start_keyboard())
 
 
+async def practices_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = InlineKeyboardMarkup([
+        [InlineKeyboardButton("🌌 Точка, из которой рождается новое", callback_data="practice:point_zero")]
+    ])
+    await update.message.reply_text(
+        "**Мои практики**\\n\\nВыбери медитацию, которую хочешь послушать.",
+        parse_mode="Markdown",
+        reply_markup=keyboard,
+    )
+
+
 async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -271,6 +282,7 @@ async def receive_audio(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def post_init(application: Application):
     await application.bot.set_my_commands([
         BotCommand("start", "Начать или перезапустить игру"),
+        BotCommand("practices", "Мои практики"),
     ])
 
 
@@ -282,6 +294,7 @@ def run_web():
 def main():
     application = Application.builder().token(TOKEN).post_init(post_init).build()
     application.add_handler(CommandHandler("start", start))
+    application.add_handler(CommandHandler("practices", practices_command))
     application.add_handler(MessageHandler(filters.AUDIO | filters.Document.ALL, receive_audio))
     application.add_handler(CallbackQueryHandler(callbacks))
     Thread(target=run_web, daemon=True).start()
