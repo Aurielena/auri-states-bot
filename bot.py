@@ -179,10 +179,10 @@ async def practices_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
-    await query.answer()
     user_id = query.from_user.id
     data = query.data
     logger.info("Callback received: user_id=%s data=%s", user_id, data)
+    await query.answer()
 
     if data == "practices":
         keyboard = InlineKeyboardMarkup([
